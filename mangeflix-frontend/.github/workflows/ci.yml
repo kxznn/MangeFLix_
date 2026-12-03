@@ -1,0 +1,93 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+    branches: [master, dev]
+
+jobs:
+  build-e2e-mock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: "true"
+
+  # E2E com o backend real: baixa o repositório mangeflix-backend (mesmo dono),
+  # sobe a API e executa o fluxo completo no navegador.
+  # Se o backend for privado, adicione "token: ${{ secrets.BACKEND_REPO_TOKEN }}" no checkout.
+  e2e-real:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: chave-apenas-para-ci
+      DJANGO_DEBUG: "True"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mangeflix-backend
+          path: backend
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Subir o backend
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          python manage.py makemigrations filmes
+          python manage.py migrate
+          python manage.py seed_filmes
+          nohup python manage.py runserver 8000 > ../backend.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -s http://localhost:8000/api/login/ -o /dev/null && break
+            sleep 1
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:real
+        env:
+          CI: "true"
+      - name: Log do backend (em caso de falha)
+        if: failure()
+        run: cat backend.log
+
+  # CD: só em push na master, depois que os dois jobs de teste passarem.
+  # Requer em Settings → Secrets → Actions: NETLIFY_AUTH_TOKEN e NETLIFY_SITE_ID.
+  # Requer em Settings → Variables → Actions: VITE_API_URL (URL pública da API, terminando em /api).
+  deploy:
+    needs: [build-e2e-mock, e2e-real]
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+      - name: Publicar no Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then
+            echo "Secrets do Netlify não configurados; deploy ignorado."
+            exit 0
+          fi
+          npx --yes netlify-cli@17 deploy --dir=dist --prod
