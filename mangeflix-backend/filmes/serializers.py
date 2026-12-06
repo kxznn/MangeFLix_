@@ -6,7 +6,7 @@ from .models import Favorito, Filme
 class FilmeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Filme
-        fields = ["id", "titulo", "sinopse", "genero", "ano_lancamento", "imagem"]
+        fields = ["id", "titulo", "sinopse", "genero", "ano_lancamento", "imagem", "duracao", "nota"]
 
 
 class FavoritoSerializer(serializers.ModelSerializer):

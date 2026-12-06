@@ -21,7 +21,8 @@ cp .env.example .env              # Windows: copy .env.example .env
 
 python manage.py makemigrations filmes
 python manage.py migrate
-python manage.py seed_filmes      # cadastra 12 filmes de exemplo
+python manage.py importar_json    # importa os filmes do filmes.json da atividade (nome, imagem, duração, ano, nota)
+python manage.py seed_filmes      # (opcional) filmes de exemplo
 python manage.py importar_filmes   # importa filmes reais de uma API pública, sem chave (--por-termo N)
 python manage.py createsuperuser  # para acessar /admin/
 python manage.py runserver
@@ -33,9 +34,11 @@ API em `http://localhost:8000/api/` · Admin em `http://localhost:8000/admin/`.
 
 | Método | Endpoint | Auth | Descrição |
 |---|---|---|---|
-| POST | `/api/cadastro/` | não | `nome`, `email`, `senha`, `confirmar_senha` |
-| POST | `/api/login/` | não | `login` (usuário ou e-mail) e `senha` → `access`, `refresh`, `usuario` |
-| GET | `/api/filmes/` | não (público) | Lista filmes (`?genero=Ação` filtra) |
+| POST | `/api/usuarios/cadastro/` | não | `nome`, `email`, `senha`, `confirmar_senha` (rota da atividade / app mobile) |
+| POST | `/api/token/` | não | `username` (usuário ou e-mail) e `password` → `access`, `refresh`, `usuario` (rota da atividade / app mobile) |
+| POST | `/api/cadastro/` | não | Mesmo que `/api/usuarios/cadastro/` (usado pelo site) |
+| POST | `/api/login/` | não | `login` e `senha` — mesmo que `/api/token/` (usado pelo site) |
+| GET | `/api/filmes/` | não (público) | Lista filmes: `titulo`, `imagem`, `duracao`, `ano_lancamento`, `nota`... (`?genero=Ação` filtra) |
 | GET | `/api/filmes/{id}/` | não (público) | Detalhe do filme |
 | GET | `/api/favoritos/` | sim | Favoritos do usuário logado |
 | POST | `/api/favoritos/` | sim | Corpo: `{"filme_id": 1}` |

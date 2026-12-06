@@ -27,7 +27,12 @@ class LoginView(APIView):
     authentication_classes = []
 
     def post(self, request):
-        serializer = LoginSerializer(data=request.data)
+        # Aceita {"login", "senha"} (web) e {"username", "password"} (padrão /api/token/).
+        dados = {
+            "login": request.data.get("login", request.data.get("username")),
+            "senha": request.data.get("senha", request.data.get("password")),
+        }
+        serializer = LoginSerializer(data=dados)
         serializer.is_valid(raise_exception=True)
         login = serializer.validated_data["login"].strip()
         senha = serializer.validated_data["senha"]

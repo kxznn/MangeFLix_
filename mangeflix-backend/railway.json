@@ -1,7 +1,7 @@
 {
   "$schema": "https://railway.com/railway.schema.json",
   "deploy": {
-    "startCommand": "python manage.py collectstatic --no-input && python manage.py makemigrations filmes --no-input && python manage.py migrate --no-input && python manage.py seed_filmes && gunicorn config.wsgi --bind 0.0.0.0:$PORT",
+    "startCommand": "python manage.py collectstatic --no-input && python manage.py migrate --no-input && python manage.py importar_json && gunicorn config.wsgi --bind 0.0.0.0:$PORT",
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 3
   }

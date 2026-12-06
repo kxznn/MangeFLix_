@@ -56,3 +56,22 @@ class LoginTests(APITestCase):
     def test_login_com_senha_errada_retorna_401(self):
         resposta = self.client.post(reverse("login"), {"login": "ana", "senha": "errada"})
         self.assertEqual(resposta.status_code, 401)
+
+
+class RotasDaAtividadeTests(APITestCase):
+    """Rotas pedidas no PDF: /api/usuarios/cadastro/ e /api/token/."""
+
+    def test_cadastro_pela_rota_da_atividade(self):
+        resposta = self.client.post("/api/usuarios/cadastro/", DADOS_VALIDOS)
+        self.assertEqual(resposta.status_code, 201)
+
+    def test_token_aceita_username_e_password(self):
+        User.objects.create_user("ana", "ana@exemplo.com", "SenhaForte#2026")
+        resposta = self.client.post("/api/token/", {"username": "ana", "password": "SenhaForte#2026"})
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn("access", resposta.data)
+
+    def test_token_rejeita_senha_errada(self):
+        User.objects.create_user("ana", "ana@exemplo.com", "SenhaForte#2026")
+        resposta = self.client.post("/api/token/", {"username": "ana", "password": "errada"})
+        self.assertEqual(resposta.status_code, 401)

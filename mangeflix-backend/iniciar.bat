@@ -15,7 +15,7 @@ if not exist .env (
 
 python manage.py makemigrations filmes || goto erro
 python manage.py migrate || goto erro
-python manage.py seed_filmes || goto erro
+python manage.py importar_json || goto erro
 
 echo ^>^> API em http://localhost:8000/api/  (Ctrl+C para parar)
 python manage.py runserver

@@ -16,7 +16,7 @@ fi
 
 python manage.py makemigrations filmes
 python manage.py migrate
-python manage.py seed_filmes
+python manage.py importar_json
 
 echo ">> API em http://localhost:8000/api/  (Ctrl+C para parar)"
 python manage.py runserver

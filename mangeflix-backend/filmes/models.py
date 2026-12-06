@@ -8,6 +8,8 @@ class Filme(models.Model):
     genero = models.CharField(max_length=50)
     ano_lancamento = models.PositiveSmallIntegerField()
     imagem = models.URLField(max_length=500, help_text="URL da imagem do pôster")
+    duracao = models.CharField(max_length=30, blank=True, default="", help_text="Ex.: 2 horas")
+    nota = models.FloatField(null=True, blank=True, help_text="Nota de avaliação (0 a 5)")
 
     class Meta:
         ordering = ["titulo"]
