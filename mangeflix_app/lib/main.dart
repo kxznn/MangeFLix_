@@ -28,8 +28,7 @@ class _MangeFlixAppState extends State<MangeFlixApp> {
   @override
   void initState() {
     super.initState();
-    // O ApiClient lê o token do AuthService e, se a API responder 401 com token
-    // (sessão expirada), encerra a sessão: o app volta sozinho para o login.
+
     _api = ApiClient(
       tokenProvider: () => _auth.token,
       aoNaoAutorizado: () => _auth.sair(),

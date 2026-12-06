@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-
-/// Paleta do MangeFlix: tema escuro estilo streaming com um único acento vermelho
-/// (mesma identidade visual do frontend web).
 class AppColors {
   static const fundo = Color(0xFF141414);
   static const superficie = Color(0xFF1F1F1F);
@@ -13,8 +10,6 @@ class AppColors {
   static const sucesso = Color(0xFF46D369);
   static const erro = Color(0xFFFF6B6B);
   static const estrela = Color(0xFFFFC107);
-
-  // Fundos translúcidos dos avisos (alfa 10%).
   static const fundoErro = Color(0x1AFF6B6B);
   static const fundoSucesso = Color(0x1A46D369);
 }
